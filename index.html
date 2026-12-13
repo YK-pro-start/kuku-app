@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>九九練習アプリ</title>
+
+<style>
+
+body{
+    font-family:sans-serif;
+    text-align:center;
+    background:#f5f5f5;
+    margin:0;
+    padding:10px;
+}
+
+h1{
+    font-size:36px;
+}
+
+#question{
+    font-size:48px;
+    margin:20px;
+}
+
+#answer{
+    width:200px;
+    height:70px;
+    font-size:36px;
+    text-align:center;
+    margin:20px auto;
+    background:white;
+    border:3px solid #333;
+    line-height:70px;
+}
+
+.keypad{
+    display:grid;
+    grid-template-columns: repeat(3,1fr);
+    gap:10px;
+    max-width:400px;
+    margin:auto;
+}
+
+.key{
+    font-size:36px;
+    padding:20px;
+    border:none;
+    border-radius:12px;
+    background:#4CAF50;
+    color:white;
+}
+
+.control{
+    background:#ff9800;
+}
+
+.action{
+    font-size:28px;
+    padding:15px 25px;
+    margin:10px;
+}
+
+#result{
+    margin-top:20px;
+    font-size:32px;
+    min-height:80px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>九九練習アプリ</h1>
+
+<div>
+<select id="totalQuestions">
+<option value="10">10問</option>
+<option value="15">15問</option>
+<option value="20">20問</option>
+</select>
+
+<button class="action" onclick="startGame()">
+スタート
+</button>
+</div>
+
+<div id="question">
+問題数を選んでスタート
+</div>
+
+<div id="answer"></div>
+
+<div class="keypad">
+<button class="key" onclick="addNumber('1')">1</button>
+<button class="key" onclick="addNumber('2')">2</button>
+<button class="key" onclick="addNumber('3')">3</button>
+
+<button class="key" onclick="addNumber('4')">4</button>
+<button class="key" onclick="addNumber('5')">5</button>
+<button class="key" onclick="addNumber('6')">6</button>
+
+<button class="key" onclick="addNumber('7')">7</button>
+<button class="key" onclick="addNumber('8')">8</button>
+<button class="key" onclick="addNumber('9')">9</button>
+
+<button class="key control" onclick="clearAnswer()">
+C
+</button>
+
+<button class="key" onclick="addNumber('0')">
+0
+</button>
+
+<button class="key control" onclick="backspace()">
+←
+</button>
+</div>
+
+<div>
+<button class="action" onclick="checkAnswer()">
+答える
+</button>
+
+<button class="action"
+        id="nextBtn"
+        onclick="nextQuestion()"
+        disabled>
+次の問題へ
+</button>
+</div>
+
+<div id="result"></div>
+
+<script>
+
+let total=10;
+let count=0;
+let correct=0;
+let answer=0;
+
+function playCorrect(){
+
+    const ctx =
+      new (window.AudioContext ||
+           window.webkitAudioContext)();
+
+    const osc = ctx.createOscillator();
+
+    osc.frequency.value = 880;
+
+    osc.connect(ctx.destination);
+
+    osc.start();
+
+    setTimeout(()=>{
+        osc.stop();
+    },200);
+}
+
+function playWrong(){
+
+    const ctx =
+      new (window.AudioContext ||
+           window.webkitAudioContext)();
+
+    const osc = ctx.createOscillator();
+
+    osc.frequency.value = 220;
+
+    osc.connect(ctx.destination);
+
+    osc.start();
+
+    setTimeout(()=>{
+        osc.stop();
+    },400);
+}
+
+function addNumber(n){
+
+    const area =
+      document.getElementById("answer");
+
+    area.textContent += n;
+}
+
+function clearAnswer(){
+
+    document.getElementById("answer")
+      .textContent="";
+}
+
+function backspace(){
+
+    const area =
+      document.getElementById("answer");
+
+    area.textContent =
+      area.textContent.slice(0,-1);
+}
+
+function startGame(){
+
+    total =
+      Number(document.getElementById(
+      "totalQuestions").value);
+
+    count=0;
+    correct=0;
+
+    nextQuestion();
+}
+
+function nextQuestion(){
+
+    if(count>=total){
+
+        let rate =
+          (correct/total*100)
+          .toFixed(1);
+
+        document.getElementById(
+        "question").textContent="終了";
+
+        document.getElementById(
+        "result").innerHTML=
+        "正解数 "
+        +correct+"/"+total+
+        "<br>正答率 "
+        +rate+"%";
+
+        return;
+    }
+
+    let a=
+      Math.floor(Math.random()*9)+1;
+
+    let b=
+      Math.floor(Math.random()*9)+1;
+
+    answer=a*b;
+
+    count++;
+
+    document.getElementById(
+    "question").innerHTML=
+    "第"+count+"問<br>"
+    +a+" × "+b+" = ?";
+
+    clearAnswer();
+
+    document.getElementById(
+    "result").innerHTML="";
+
+    document.getElementById(
+    "nextBtn").disabled=true;
+}
+
+function checkAnswer(){
+
+    let value=
+      Number(
+      document.getElementById(
+      "answer").textContent);
+
+    if(value===answer){
+
+        correct++;
+
+        playCorrect();
+
+        document.getElementById(
+        "result").innerHTML=
+        "<span style='color:green'>正解！</span>";
+
+    }else{
+
+        playWrong();
+
+        document.getElementById(
+        "result").innerHTML=
+        "<span style='color:red'>"
+        +"不正解<br>"
+        +"正しい答えは "
+        +answer
+        +"</span>";
+    }
+
+    document.getElementById(
+    "nextBtn").disabled=false;
+}
+
+</script>
+
+</body>
+</html>
